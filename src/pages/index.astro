@@ -1,0 +1,21 @@
+---
+const tenant=Astro.locals.tenant;
+---
+<!doctype html>
+<html lang="en">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{tenant.name} · Astro tenants</title></head>
+  <body style={`--accent:${tenant.accent}`}>
+    <main>
+      <p class="eyebrow">ASTRO MULTITENANT STARTER</p>
+      <h1>{tenant.name}</h1>
+      <p>One application. A separate response for each registered domain.</p>
+      <dl><dt>Tenant</dt><dd>{tenant.id}</dd><dt>Domain</dt><dd>{tenant.hostname}</dd></dl>
+      <p class="note">Demo data only. Domain routing does not authenticate a user.</p>
+    </main>
+  </body>
+</html>
+<style>
+  :global(*){box-sizing:border-box} :global(body){margin:0;background:#f5f6fa;color:#182235;font-family:system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px}
+  main{max-width:680px;width:100%;background:white;padding:clamp(24px,6vw,56px);border-radius:20px;border-top:6px solid var(--accent);box-shadow:0 16px 56px #14213d0d}
+  .eyebrow{color:var(--accent);font-size:12px;letter-spacing:.12em;font-weight:700} h1{font-size:clamp(32px,6vw,56px);line-height:1.1;margin:24px 0} p{line-height:1.6}dl{display:grid;grid-template-columns:80px 1fr;gap:12px;background:#f5f6fa;padding:20px;border-radius:12px}dt{color:#536079}dd{margin:0;overflow-wrap:anywhere}.note{font-size:14px;color:#536079}
+</style>
