@@ -1,14 +1,14 @@
 import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {createServer,get} from 'node:http';
-import {handler} from '../dist/server/entry.mjs';
+import {directHostHandler as handler} from '../server.mjs';
 const server=createServer(handler);
 let port;
 before(async()=>{await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));port=server.address().port;});
 after(()=>{server.closeAllConnections();return new Promise(resolve=>server.close(resolve));});
-function request(host,path='/') {
+function request(host,path='/',extraHeaders={}) {
  return new Promise((resolve,reject)=>{
-  get({hostname:'127.0.0.1',port,path,headers:{Host:host}},response=>{
+  get({hostname:'127.0.0.1',port,path,headers:{...extraHeaders,Host:host}},response=>{
    let body='';response.setEncoding('utf8');response.on('data',chunk=>body+=chunk);
    response.on('end',()=>resolve({status:response.statusCode,headers:response.headers,body}));
    response.on('error',reject);
@@ -30,4 +30,13 @@ test('concurrent requests do not share request-local tenant state',async()=>{
  const requests=Array.from({length:24},(_,i)=>i%2?'alpha':'beta');
  const results=await Promise.all(requests.map(id=>request(`${id}.localhost`)));
  results.forEach((r,i)=>{assert.equal(r.status,200);assert.match(r.body,requests[i]==='alpha'?/Alpha Studio/:/Beta Workshop/);assert.doesNotMatch(r.body,requests[i]==='alpha'?/Beta Workshop/:/Alpha Studio/);});
+});
+
+test('client forwarding headers cannot switch tenants',async()=>{
+ for(const host of ['alpha.localhost','unknown.localhost']){
+  const r=await request(host,'/',{'X-Forwarded-Host':'beta.localhost','X-Forwarded-Proto':'https','Forwarded':'host=beta.localhost;proto=https'});
+  assert.equal(r.status,host==='alpha.localhost'?200:404);
+  assert.doesNotMatch(r.body,/Beta Workshop/);
+  assert.equal(r.headers['cache-control'],'no-store');
+ }
 });
