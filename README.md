@@ -37,6 +37,12 @@ You can also open http://alpha.localhost:4321 and http://beta.localhost:4321 in 
 
 Versions are pinned in package.json and package-lock.json. On this Astro/Node adapter version, the allowed-domain configuration matters: untrusted hostnames do not become the request URL hostname. The registry and allowed-domain list share one source to avoid configuration drift.
 
+## Direct Host trust boundary
+
+The demo server removes `Forwarded` and all `X-Forwarded-*` headers before invoking Astro. Tenant selection uses the original HTTP Host. A local or deployed proxy must preserve that Host; forwarding-only host rewrites are intentionally unsupported. This prevents client forwarding headers from overriding Alpha with Beta, but does not authenticate users or domain ownership.
+
+The HTTP suite exercises this same server handler with spoofed forwarding headers for registered and unknown hosts. A runnable reverse-proxy example remains future work (issue #2).
+
 ## Production boundaries
 
 This demonstrates host-based routing, not a complete secure SaaS platform. To use real customer domains:
