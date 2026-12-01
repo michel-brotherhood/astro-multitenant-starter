@@ -41,7 +41,28 @@ Versions are pinned in package.json and package-lock.json. On this Astro/Node ad
 
 The demo server removes `Forwarded` and all `X-Forwarded-*` headers before invoking Astro. Tenant selection uses the original HTTP Host. A local or deployed proxy must preserve that Host; forwarding-only host rewrites are intentionally unsupported. This prevents client forwarding headers from overriding Alpha with Beta, but does not authenticate users or domain ownership.
 
-The HTTP suite exercises this same server handler with spoofed forwarding headers for registered and unknown hosts. A runnable reverse-proxy example remains future work (issue #2).
+The HTTP suite exercises this same server handler with spoofed forwarding headers for registered and unknown hosts. A runnable local proxy is included below.
+
+## Local reverse proxy
+
+Build and start the app with `npm run build && npm start` (default port 4321). In another terminal run:
+
+```sh
+node examples/proxy.mjs
+```
+
+Then exercise the proxy without DNS changes:
+
+```sh
+curl -H 'Host: alpha.localhost' http://127.0.0.1:8080/
+curl -H 'Host: beta.localhost' http://127.0.0.1:8080/
+curl -i -H 'Host: unknown.localhost' -H 'X-Forwarded-Host: beta.localhost' http://127.0.0.1:8080/
+curl -H 'Host: alpha.localhost' -H 'X-Forwarded-Host: beta.localhost' http://127.0.0.1:8080/
+```
+
+Expect Alpha, Beta, 404, and Alpha respectively, all with `Cache-Control: no-store`. The proxy preserves Host, strips Forwarded/X-Forwarded-* and forwards only to a fixed loopback upstream. The app strips these headers again. Neither layer caches responses. Both listeners bind to loopback by default. This is a plain HTTP local demonstration, not a production proxy: TLS, upgrades, comprehensive hop-by-hop header handling and public exposure are outside its scope. Host routing still does not authenticate a user.
+
+`npm test` runs these scenarios over a real local proxy and production Astro handler using ephemeral ports.
 
 ## Production boundaries
 
