@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Minimal host-based Astro SSR tenancy with production HTTP tests",
+  "description": "Exemplo multi-tenant com Astro SSR, roteamento por domínio e testes HTTP",
   "author": "Michel Brotherhood",
   "license": "MIT",
   "engines": {"node": ">=22.12.0"},

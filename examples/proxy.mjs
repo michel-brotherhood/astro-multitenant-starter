@@ -1,7 +1,7 @@
 import {createServer,request} from 'node:http';
 import {pathToFileURL} from 'node:url';
 
-// Local demonstration only: upstream is fixed to loopback, never taken from Host.
+// Exemplo local: o destino é fixo em loopback, independente do Host.
 export function createDemoProxy(upstreamPort=4321) {
  return createServer((req,res)=>{
   const headers={...req.headers,connection:'close'};
@@ -13,16 +13,16 @@ export function createDemoProxy(upstreamPort=4321) {
    response.on('error',()=>res.destroy());
    response.pipe(res);
   });
-  upstream.setTimeout(5000,()=>upstream.destroy(new Error('Upstream timeout')));
+  upstream.setTimeout(5000,()=>upstream.destroy(new Error('Tempo limite do servidor de destino')));
   upstream.on('error',()=>{
    if(res.headersSent)return res.destroy();
-   res.writeHead(502,{'Content-Type':'text/plain','Cache-Control':'no-store'});
-   res.end('Demo upstream unavailable');
+   res.writeHead(502,{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store'});
+   res.end('Servidor de destino indisponível');
   });
   req.on('aborted',()=>upstream.destroy());
   req.pipe(upstream);
  });
 }
 if(process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href){
- createDemoProxy().listen(8080,'127.0.0.1',()=>console.log('Demo proxy listening on 127.0.0.1:8080; upstream 127.0.0.1:4321'));
+ createDemoProxy().listen(8080,'127.0.0.1',()=>console.log('Proxy local em 127.0.0.1:8080; destino 127.0.0.1:4321'));
 }
