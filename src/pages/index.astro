@@ -2,15 +2,15 @@
 const tenant=Astro.locals.tenant;
 ---
 <!doctype html>
-<html lang="en">
-  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{tenant.name} · Astro tenants</title></head>
+<html lang="pt-BR">
+  <head><meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" /><title>{tenant.name} · Astro multi-tenant</title></head>
   <body style={`--accent:${tenant.accent}`}>
     <main>
       <p class="eyebrow">ASTRO MULTITENANT STARTER</p>
       <h1>{tenant.name}</h1>
-      <p>One application. A separate response for each registered domain.</p>
-      <dl><dt>Tenant</dt><dd>{tenant.id}</dd><dt>Domain</dt><dd>{tenant.hostname}</dd></dl>
-      <p class="note">Demo data only. Domain routing does not authenticate a user.</p>
+      <p>Uma aplicação com conteúdo próprio para cada domínio cadastrado.</p>
+      <dl><dt>Tenant</dt><dd>{tenant.id}</dd><dt>Domínio</dt><dd>{tenant.hostname}</dd></dl>
+      <p class="note">Dados de demonstração. O roteamento por domínio não autentica o usuário.</p>
     </main>
   </body>
 </html>
